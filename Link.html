@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Drive Image Link Generator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f3f6;
+    padding: 20px;
+    margin: 0;
+}
+
+.container {
+    max-width: 550px;
+    margin: 30px auto;
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px #0002;
+}
+
+h2 {
+    text-align: center;
+}
+
+textarea {
+    width: 100%;
+    height: 150px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 14px;
+    resize: vertical;
+    outline-color: #1677ff;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+    color: white;
+}
+
+.generate {
+    background: #1677ff;
+}
+
+.copy {
+    background: #16a05d;
+}
+
+.clear {
+    background: #e53935;
+}
+
+#result {
+    margin-top: 18px;
+}
+
+.output {
+    background: #f2f2f2;
+    padding: 12px;
+    border-radius: 7px;
+    margin-top: 10px;
+    word-break: break-all;
+    font-size: 13px;
+    white-space: pre-wrap;
+}
+
+.status {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Drive Image Generator</h2>
+
+<p>Paste multiple Google Drive links below:</p>
+
+<textarea id="links" placeholder="Paste links here, one link per line..."></textarea>
+
+<button class="generate" onclick="generateAll()">
+Generate All Links
+</button>
+
+<button class="copy" onclick="copyAll()">
+Copy All HTML Codes
+</button>
+
+<button class="clear" onclick="clearAll()">
+Clear All
+</button>
+
+<div class="status" id="status"></div>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+let generatedCodes = [];
+
+function generateAll() {
+
+    const input = document.getElementById("links").value;
+
+    const links = input.split(/\n/).map(x => x.trim()).filter(Boolean);
+
+    generatedCodes = [];
+
+    const result = document.getElementById("result");
+    result.innerHTML = "";
+
+    let invalid = 0;
+
+    links.forEach((link, index) => {
+
+        let match = link.match(/\/d\/([^/?#]+)(?:\/view)?/);
+
+        if (!match) {
+            invalid++;
+            return;
+        }
+
+        const id = match[1];
+
+        const code =
+        `<img src="https://drive.google.com/thumbnail?id=${id}&sz=s4000" alt=" N/A ">`;
+
+        generatedCodes.push(code);
+
+        const box = document.createElement("div");
+        box.className = "output";
+
+        box.textContent = code;
+
+        result.appendChild(box);
+
+    });
+
+    document.getElementById("status").textContent =
+    `${generatedCodes.length} links generated` +
+    (invalid ? ` | ${invalid} invalid links skipped` : "");
+
+}
+
+async function copyAll() {
+
+    if (generatedCodes.length === 0) {
+        alert("First generate the links!");
+        return;
+    }
+
+    await navigator.clipboard.writeText(
+        generatedCodes.join("\n")
+    );
+
+    alert("All HTML codes copied!");
+
+}
+
+function clearAll() {
+
+    document.getElementById("links").value = "";
+    document.getElementById("result").innerHTML = "";
+    document.getElementById("status").textContent = "";
+
+    generatedCodes = [];
+
+}
+
+</script>
+
+</body>
+</html>
